@@ -1,0 +1,15 @@
+{
+  "name": "cais-itacoatiara",
+  "version": "1.0.0",
+  "description": "Controle de embarcações do Cais de Itacoatiara (Programação Web - UFAM/ICET)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:init": "node db/init.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1",
+    "pg": "^8.23.0"
+  }
+}

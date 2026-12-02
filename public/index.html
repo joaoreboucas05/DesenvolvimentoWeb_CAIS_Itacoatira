@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cais de Itacoatiara | Embarcações atracadas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topo">
+        <div class="container">
+            <a href="index.html" class="marca"><i class="fas fa-anchor"></i> Cais de Itacoatiara</a>
+            <a href="login.html" class="btn btn-sm btn-topo"><i class="fas fa-lock me-1"></i> Entrada de funcionários</a>
+        </div>
+    </header>
+
+    <section class="heroi">
+        <div class="container">
+            <h1>Embarcações atracadas agora</h1>
+            <p>Veja quais barcos estão no cais e quanto espaço ainda resta. A lista se atualiza sozinha.</p>
+        </div>
+    </section>
+
+    <main class="container pb-4">
+        <section class="painel-caixa cartao-cais" aria-labelledby="tituloCais">
+            <div class="cab">
+                <h2 id="tituloCais">Cais de Itacoatiara</h2>
+                <span class="cais-resumo" id="resumo">Carregando...</span>
+            </div>
+            <div id="regua"></div>
+        </section>
+
+        <section class="painel-caixa mt-4" aria-labelledby="tituloLista">
+            <div class="cab">
+                <h2 id="tituloLista">Na fila do cais</h2>
+                <span class="ajuda" id="atualizado"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>Posição</th><th>Embarcação</th><th>Tamanho</th><th>Atracou em</th></tr>
+                    </thead>
+                    <tbody id="tabela"></tbody>
+                </table>
+            </div>
+            <div class="vazio" id="vazio" hidden>
+                <i class="fas fa-water"></i>
+                Nenhuma embarcação atracada agora. O cais está livre.
+            </div>
+            <div class="vazio" id="erro" hidden>
+                <i class="fas fa-triangle-exclamation"></i>
+                Não foi possível carregar os dados. Tentaremos de novo em instantes.
+            </div>
+        </section>
+
+        <p class="rodape mb-0">Embarcações de emergência entram na frente da fila e aparecem com a faixa amarela.</p>
+    </main>
+
+    <script src="js/comum.js"></script>
+    <script>
+        async function carregar() {
+            try {
+                const d = await api('publico/cais');
+                renderCais(document.getElementById('regua'), d);
+                document.getElementById('resumo').innerHTML = textoResumo(d);
+                document.getElementById('tabela').innerHTML = d.atracadas.map(a =>
+                    '<tr><td>' + a.posicao + 'º</td>' +
+                    '<td><strong>' + esc(a.nome) + '</strong>' + (a.prioridade ? '<span class="selo selo-emergencia">Emergência</span>' : '') +
+                    '<div class="sub">' + esc(a.tipo) + '</div></td>' +
+                    '<td>' + a.tamanhoM + ' m</td><td>' + esc(a.dataEntrada) + '</td></tr>').join('');
+                document.getElementById('vazio').hidden = d.atracadas.length > 0;
+                document.getElementById('erro').hidden = true;
+                document.getElementById('atualizado').textContent = 'Atualizado às ' + horaAgora();
+            } catch (e) {
+                document.getElementById('erro').hidden = false;
+            }
+        }
+        carregar();
+        setInterval(() => { if (!document.hidden) carregar(); }, 30000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrada de funcionários | Cais de Itacoatiara</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-pagina">
+    <header class="topo">
+        <div class="container">
+            <a href="index.html" class="marca"><i class="fas fa-anchor"></i> Cais de Itacoatiara</a>
+            <a href="index.html" class="btn btn-sm btn-topo"><i class="fas fa-arrow-left me-1"></i> Ver embarcações</a>
+        </div>
+    </header>
+
+    <main class="login-miolo">
+        <section class="painel-caixa login-caixa">
+            <h1>Entrada de funcionários</h1>
+            <p class="ajuda mb-3">Use o usuário e a senha que o administrador do cais criou para você.</p>
+            <div class="alert alert-danger py-2" id="erro" role="alert" hidden></div>
+            <form id="form" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="usuario">Usuário</label>
+                    <input class="form-control" id="usuario" autocomplete="username" autocapitalize="none" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="senha">Senha</label>
+                    <input class="form-control" id="senha" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-rio w-100" id="entrar" type="submit">Entrar</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="js/comum.js"></script>
+    <script>
+        // Quem já está logado vai direto para o painel
+        api('auth/me').then(() => { location.href = 'painel.html'; }).catch(() => {});
+
+        const form = document.getElementById('form');
+        const erro = document.getElementById('erro');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            erro.hidden = true;
+            const usuario = document.getElementById('usuario').value.trim();
+            const senha = document.getElementById('senha').value;
+            if (!usuario || !senha) {
+                erro.textContent = 'Preencha o usuário e a senha.';
+                erro.hidden = false;
+                return;
+            }
+            const botao = document.getElementById('entrar');
+            botao.disabled = true;
+            try {
+                await api('auth/login', 'POST', { usuario, senha });
+                location.href = 'painel.html';
+            } catch (err) {
+                erro.textContent = err.message;
+                erro.hidden = false;
+                botao.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
